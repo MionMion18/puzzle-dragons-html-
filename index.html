@@ -22,7 +22,7 @@ button{padding:10px 20px;border:0;border-radius:20px;font-size:16px;margin-botto
 <div>敵HP <span id="hpt"></span></div><div class="bar"><div id="hp"></div></div>
 <div id="party"><span>🦊</span><span>🐰</span><span>🐱</span><span>🐼</span><span>🦉</span></div>
 <div>自分HP <span id="myhp"></span>　<span id="msg"></span></div>
-<div id="board"></div><button onclick="init()">リスタート</button>
+<div id="board"></div><button id="restart">リスタート</button>
 <script>
 var C=['r','b','g','y','p','h'],E={r:'🔥',b:'💧',g:'🌿',y:'⚡',p:'🌑',h:'💗'},W=6,H=5;
 var b=[],hp=3000,maxhp=3000,my=1000,drag=-1,busy=false;
@@ -58,5 +58,6 @@ if(hp<=0){$('enemy').textContent='💀';draw('勝利！🎉 リスタートで�
 my-=150;$('enemy').classList.add('atk');draw('敵の攻撃！150ダメージ');await sleep(450);$('enemy').classList.remove('atk');
 if(my<=0)draw('敗北…リスタートしてね')}
 busy=false}
+$('restart').addEventListener('click',init);
 init();
 </script></body></html>
