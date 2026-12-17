@@ -1,0 +1,43 @@
+<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>パズルドラゴンズ風</title>
+<style>body{margin:0;font-family:sans-serif;background:#101827;color:#fff;text-align:center}h1{font-size:20px}
+#enemy{font-size:64px}.bar{width:min(92vw,420px);height:16px;background:#333;margin:8px auto;border-radius:8px;overflow:hidden}
+#hp{height:100%;background:#e33;width:100%;transition:width .4s}
+#board{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;width:min(94vw,420px);margin:12px auto;touch-action:none}
+.orb{aspect-ratio:1;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:26px;cursor:grab;user-select:none;-webkit-user-select:none}
+.r{background:radial-gradient(circle at 35% 30%,#ffb3ab,#d92b20)}.b{background:radial-gradient(circle at 35% 30%,#a8d8ff,#1769d6)}
+.g{background:radial-gradient(circle at 35% 30%,#b9f6ca,#149447)}.y{background:radial-gradient(circle at 35% 30%,#fff3a6,#d9a400)}
+.p{background:radial-gradient(circle at 35% 30%,#e3b3ff,#7b2cbf)}.h{background:radial-gradient(circle at 35% 30%,#ffd6e7,#e75480)}
+button{padding:10px 20px;border:0;border-radius:20px;font-size:16px}</style></head><body>
+<h1>🐲 パズルバトル</h1><div id="enemy">🐉</div>
+<div>敵HP <span id="hpt"></span></div><div class="bar"><div id="hp"></div></div>
+<div>自分HP <span id="myhp"></span>　<span id="msg">ドロップをドラッグして3つ以上つなげよう</span></div>
+<div id="board"></div><button onclick="init()">リスタート</button>
+<script>
+const C=['r','b','g','y','p','h'],E={r:'🔥',b:'💧',g:'🌿',y:'⚡',p:'🌑',h:'💗'},W=6,H=5;
+let b=[],hp=3000,maxhp=3000,my=1000,drag=-1,busy=false;
+const $=id=>document.getElementById(id);
+function init(){hp=maxhp;my=1000;b=Array.from({length:W*H},()=>C[Math.random()*6|0]);draw('ドロップをドラッグして3つ以上つなげよう')}
+function draw(m){$('hp').style.width=Math.max(0,hp/maxhp*100)+'%';$('hpt').textContent=Math.max(0,hp);$('myhp').textContent=Math.max(0,my);if(m)$('msg').textContent=m;
+$('board').innerHTML=b.map((c,i)=>`<div class="orb ${c}" data-i="${i}">${E[c]}</div>`).join('');
+document.querySelectorAll('.orb').forEach(el=>{el.onpointerdown=e=>{if(!busy){drag=+el.dataset.i;el.setPointerCapture(e.pointerId)}};
+el.onpointermove=e=>{if(drag<0||busy)return;const t=document.elementFromPoint(e.clientX,e.clientY);if(t&&t.dataset&&t.dataset.i!==undefined){const i=+t.dataset.i;
+if(i!==drag&&Math.abs(i%W-drag%W)+Math.abs((i/W|0)-(drag/W|0))===1){[b[drag],b[i]]=[b[i],b[drag]];drag=i;draw()}}}};
+el.onpointerup=()=>{if(drag>=0){drag=-1;resolve()}}})}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+async function resolve(){busy=true;let combo=0,total=0,heal=0;
+while(true){const hit=new Set();
+for(let y=0;y<H;y++)for(let x=0;x<W-2;x++){const i=y*W+x;if(b[i]&&b[i]===b[i+1]&&b[i]===b[i+2]){let j=i;while(j<y*W+W&&b[j]===b[i])hit.add(j++)}}
+for(let x=0;x<W;x++)for(let y=0;y<H-2;y++){const i=y*W+x;if(b[i]&&b[i]===b[i+W]&&b[i]===b[i+2*W]){let j=i;while(j<W*H&&b[j]===b[i])hit.add(j),j+=W}}
+if(!hit.size)break;combo++;
+hit.forEach(i=>{if(b[i]==='h')heal+=80;else total+=120;b[i]=null});draw(combo+'コンボ！');await sleep(350);
+for(let x=0;x<W;x++){const col=[];for(let y=H-1;y>=0;y--)if(b[y*W+x])col.push(b[y*W+x]);
+for(let y=H-1;y>=0;y--)b[y*W+x]=col[H-1-y]||C[Math.random()*6|0]}
+draw();await sleep(250)}
+if(total||heal){const dmg=Math.round(total*(1+(combo-1)*0.25));hp-=dmg;my=Math.min(1000,my+heal);
+draw(dmg+'ダメージ！'+(heal?' '+heal+'回復！':''));await sleep(600);
+if(hp<=0){$('enemy').textContent='💀';draw('勝利！🎉 リスタートで再戦');busy=false;return}
+my-=150;draw('敵の攻撃！150ダメージ');if(my<=0)draw('敗北…リスタートしてね')}
+busy=false}
+init();
+</script></body></html>
